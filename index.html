@@ -1302,7 +1302,7 @@ function konumAl(sessiz) {
     if (no !== konumNo || sessiz || geldi || bekleyen) return;
     $('konumBtn').disabled = false;
     $('konumDurum').textContent = h.code === 1
-      ? 'Konum izni kapalı. Tarayıcı ayarlarından bu siteye izin ver ya da listeden şehrini seç.'
+      ? 'Konum izni kapalı. Telefonunun veya tarayıcının ayarlarından izin ver ya da listeden şehrini seç.'
       : 'Konumun bulunamadı. Tekrar dene ya da listeden şehrini seç.';
   }, { enableHighAccuracy: hassas, timeout: hassas ? 20000 : 10000, maximumAge: hassas ? 60000 : 300000 });
   if (!sessiz) al(false);
