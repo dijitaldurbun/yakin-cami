@@ -756,6 +756,23 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .pusula.dogru .cember{fill:#1c7a4a;stroke:#fff;stroke-width:3}
 .kible .aci{font-weight:600}
 .kible .kible-not{max-width:46ch;margin:.3rem auto 0;font-size:.9375rem;line-height:1.45;text-wrap:pretty}
+.bildirim{max-width:26rem;margin:1rem auto 0}
+.bildirim-ac{display:block;width:100%;min-height:2.75rem;padding:.4rem 1rem;border:1px solid #ffffff73;border-radius:.75rem;background:#0000002e;font-weight:600}
+.ayar{margin-top:.5rem;padding:.75rem 1rem 1rem;border-radius:1rem;background:var(--yuzey);color:var(--yazi)}
+.ayar .satir{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.75rem;font-weight:550;overflow-wrap:anywhere}
+.ayar input{flex:none;width:1.4rem;height:1.4rem;margin:0;accent-color:var(--vurgu)}
+.ayar fieldset{min-width:0;margin:.75rem 0 0;padding:0;border:0}
+.ayar legend{padding:0;font-size:.9375rem;color:var(--soluk)}
+.cipler{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.1rem,1fr));gap:.4rem;margin-top:.4rem}
+.cipler label{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.3rem .55rem;border:1px solid var(--cizgi);border-radius:.75rem;font-size:.9375rem}
+.cipler input{width:1.2rem;height:1.2rem}
+.ayar .ikincil{color:var(--yazi);margin-top:0}
+.ayar .ana{margin-top:1rem;background:var(--vurgu);color:var(--vurgu-yazi)}
+.ince{margin-top:.6rem;font-size:.9375rem;line-height:1.45;color:var(--soluk)}
+.ince:empty{display:none}
+.bag{padding:0;border:0;background:none;color:var(--vurgu);font-weight:650;text-decoration:underline;text-underline-offset:.15em}
+.izin{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.5rem;padding:.6rem .75rem;border:1px solid var(--cizgi);border-radius:.75rem;font-size:.9375rem;line-height:1.35}
+.izin .ikincil{flex:none}
 .vakit-yeri{display:grid;justify-items:center;gap:.3rem;margin-top:1rem;text-align:center;font-size:.9375rem}
 .vakit-yeri select{min-height:2.75rem;min-width:11rem;max-width:100%;padding:.4rem .75rem;border:1px solid #ffffff73;border-radius:.75rem;background:#0000002e;font-size:1rem;font-weight:600}
 .vakit-yeri option{color:#15212e;background:#fff}
@@ -856,6 +873,26 @@ footer p+p{margin-top:.6rem}
       </div>
       <svg class="yay" id="yay" viewBox="0 0 600 130" aria-hidden="true"></svg>
       <ol class="liste-vakit" id="vakitListe"></ol>
+      <div class="bildirim" id="bildirim" hidden>
+        <button type="button" class="bildirim-ac" id="bildirimAc" aria-expanded="false" aria-controls="bildirimAyar"><span aria-hidden="true">🔔</span> Vakit bildirimi: <span id="bildirimOzet">kapalı</span></button>
+        <div class="ayar" id="bildirimAyar" hidden>
+          <label class="satir"><span>Vakit girince haber ver</span><input type="checkbox" role="switch" id="bildirimAcik"></label>
+          <div id="bildirimIc" hidden>
+            <div id="bildirimIzin"></div>
+            <fieldset><legend>Hangi vakitler?</legend><div class="cipler" id="bildirimVakit"></div></fieldset>
+            <fieldset><legend>Ses</legend>
+              <label class="satir"><span>Yumuşak çan</span><input type="radio" name="ses" value="can"></label>
+              <label class="satir"><span id="sesDosya">Kendi ses dosyam</span><input type="radio" name="ses" value="dosya"></label>
+              <button type="button" class="ikincil" id="sesSec">Dosya seç</button>
+              <label class="satir"><span>Yalnızca titreşim</span><input type="radio" name="ses" value="titresim"></label>
+            </fieldset>
+            <button type="button" class="ana genis" id="bildirimDene">10 saniye sonra dene</button>
+            <p class="ince" id="bildirimDurum" role="status"></p>
+            <p class="ince">Telefon kilitliyken ekranı kaplar, kullanırken üstte kart olarak çıkar. Telefonun sessizdeyse ses çalmaz.</p>
+            <p class="ince" id="xiaomi" hidden>Xiaomi, Redmi ve POCO telefonlarda <button type="button" class="bag" id="uygulamaAyari">uygulama ayarlarından</button> “Otomatik başlatma”yı ve diğer izinlerde “Kilit ekranında göster”i aç.</p>
+          </div>
+        </div>
+      </div>
       <p class="vakit-not">🤲 Vakitler <span id="neyeGore">bulunduğun yere</span> göre hesaplandığı için Diyanet’ten birkaç dakika farklı olabilir. Namazını ve orucunu gönül rahatlığıyla eda etmek için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet takvimine</a> de göz at. Allah kabul etsin.</p>
       <div class="vakit-yeri" id="vakitYeri" hidden>
         <label for="vakitSec">Vakitlerin hesaplandığı yer</label>
@@ -1115,6 +1152,85 @@ function yayCiz(simdi) {
     `<polyline class="yol" points="${noktalar.join(' ')}"/>` +
     bugun.map(v => `<circle class="nokta" cx="${X(+v)}" cy="${Y(+v)}" r="4.5"/>`).join('') +
     `<circle class="gunes${gece ? ' gece' : ''}" cx="${X(t)}" cy="${Y(t)}" r="11"/>`;
+}
+
+/* ---------- Vakit bildirimi (yalnızca Android uygulamasında) ---------- */
+const kopru = window.YakinCamiBildirim;
+const IZINLER = [
+  ['bildirim', 'Bildirim göstermeye izin ver. Bu olmadan haber gelmez.'],
+  ['tamZaman', 'Tam vaktinde gelmesi için “Alarmlar ve hatırlatıcılar” iznini aç.'],
+  ['tamEkran', 'Kilit ekranını kaplaması için “Tam ekran bildirimler” iznini aç.']
+];
+let ayar = null;
+
+// Vakitler ~4 ay ilerisine kadar telefona yazılır: bildirimler uygulama kapalıyken ve internetsiz gelir
+function bildirimVakitleri() {
+  if (!kopru) return;
+  const tz = saatDilimi();
+  const [y, a, g] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+  const liste = [];
+  for (let i = 0; i < 120; i++) liste.push(...hesapla(y, a, g + i).map(Number));
+  if (liste.every(Number.isFinite)) kopru.vakitler(JSON.stringify({ dilim: tz, liste }));
+}
+
+function bildirimGoster(hata) {
+  ayar = JSON.parse(kopru.durum());
+  $('bildirim').hidden = false;
+  $('bildirimOzet').textContent = !ayar.acik ? 'kapalı' : ayar.bildirim ? 'açık' : 'izin gerekiyor';
+  $('bildirimAcik').checked = ayar.acik;
+  $('bildirimIc').hidden = !ayar.acik;
+  [...$('bildirimVakit').querySelectorAll('input')].forEach((x, i) => { x.checked = ayar.vakitler[i]; });
+  for (const x of document.getElementsByName('ses')) x.checked = x.value === ayar.ses;
+  $('sesDosya').textContent = ayar.dosyaAdi ? `Kendi sesim: ${ayar.dosyaAdi}` : 'Kendi ses dosyam';
+  $('sesSec').textContent = ayar.dosyaAdi ? 'Başka dosya seç' : 'Dosya seç';
+  $('xiaomi').hidden = !/xiaomi|redmi|poco/.test(ayar.marka);
+  $('bildirimIzin').replaceChildren(...IZINLER.filter(i => !ayar[i[0]]).map(([ad, metin]) => {
+    const s = el('div', 'izin'), b = el('button', 'ikincil', 'İzin ver');
+    b.type = 'button';
+    b.addEventListener('click', () => kopru.izin(ad));
+    s.append(el('span', '', metin), b);
+    return s;
+  }));
+  if (hata != null) $('bildirimDurum').textContent = hata;
+}
+
+function bildirimKaydet() {
+  const oncekiAcik = ayar.acik;
+  kopru.kaydet(JSON.stringify({
+    acik: $('bildirimAcik').checked,
+    vakitler: [...$('bildirimVakit').querySelectorAll('input')].map(x => x.checked),
+    ses: document.querySelector('[name=ses]:checked')?.value || 'can'
+  }));
+  bildirimGoster('');
+  if (!oncekiAcik && ayar.acik && !ayar.bildirim) kopru.izin('bildirim');
+}
+
+function bildirimKur() {
+  if (!kopru) return;
+  $('bildirimVakit').append(...VAKITLER.map(v => {
+    const l = el('label'), i = el('input');
+    i.type = 'checkbox';
+    l.append(i, v[1]);
+    return l;
+  }));
+  $('bildirimAc').addEventListener('click', () => {
+    $('bildirimAyar').hidden = !$('bildirimAyar').hidden;
+    $('bildirimAc').setAttribute('aria-expanded', !$('bildirimAyar').hidden);
+  });
+  $('bildirimAyar').addEventListener('change', e => {
+    // Dosya seçilmeden "kendi sesim" kaydedilmez: önce dosya seçtirilir
+    if (e.target.value === 'dosya' && e.target.checked && !ayar.dosyaAdi) { bildirimGoster(''); kopru.sesSec(); return; }
+    bildirimKaydet();
+  });
+  $('sesSec').addEventListener('click', () => kopru.sesSec());
+  $('uygulamaAyari').addEventListener('click', () => kopru.izin('uygulama'));
+  $('bildirimDene').addEventListener('click', () => {
+    kopru.dene();
+    $('bildirimDurum').textContent = ayar.bildirim ? 'Şimdi ekranı kilitle, bildirim 10 saniye sonra gelecek.' : 'Önce bildirim iznini ver.';
+  });
+  // Ayarlardan dönünce izinler değişmiş olabilir: uygulama haber verir
+  window.__yakinCamiBildirim = hata => bildirimGoster(hata || null);
+  bildirimGoster();
 }
 
 /* ---------- Kıble ---------- */
@@ -1406,6 +1522,7 @@ function yerSec(yeni) {
   vakitYeriBelirle();
   vakitGuncelle();
   kibleHesapla();
+  bildirimVakitleri();
   haritaKur();
   harita.invalidateSize();
   harita.setView([yer.lat, yer.lon], 15);
@@ -1469,8 +1586,10 @@ $('vakitSec').addEventListener('change', e => {
   depo.koy('yc-vakit-ili', e.target.value || null);
   vakitYeriBelirle();
   vakitGuncelle();
+  bildirimVakitleri();
 });
 kadranCiz();
+bildirimKur();
 $('sekmeKible').addEventListener('click', () => kibleAcik || kibleAc(true));
 $('sekmeVakit').addEventListener('click', () => kibleAcik && kibleAc(false));
 document.querySelector('.sekmeler').addEventListener('keydown', e => {
