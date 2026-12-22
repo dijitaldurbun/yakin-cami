@@ -1039,19 +1039,40 @@ const YARICAPLAR = [1500, 5000, 15000];
 const YETERLI = 8, SAYFA = 15, EN_FAZLA = 150;
 let harita, katman, benIsaret, camiler = [], gosterilen = SAYFA, istekNo = 0;
 
-async function overpass(sorgu) {
-  let hata;
-  for (const url of SUNUCULAR) {
-    const iptal = new AbortController(), sayac = setTimeout(() => iptal.abort(), 15000);
-    try {
-      const y = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: sorgu }), signal: iptal.signal });
-      if (!y.ok) throw new Error('HTTP ' + y.status);
-      const v = await y.json();
-      if (v.remark && /error|timed out/i.test(v.remark)) throw new Error(v.remark);
-      return v.elements;
-    } catch (e) { hata = e; } finally { clearTimeout(sayac); }
-  }
-  throw hata;
+// İlk sunucu 3 sn içinde yanıtlamazsa (ya da hata verirse) sıradaki de devreye girer; ilk gelen yanıt kullanılır
+function overpass(sorgu) {
+  const son = depo.al('yc-sunucu');
+  const sira = [...SUNUCULAR].sort((a, b) => (b === son) - (a === son)); // en son çalışan başa
+  return new Promise((coz, reddet) => {
+    const iptaller = [];
+    let acik = 0, bitti = false, bekleme;
+    const baslat = () => {
+      clearTimeout(bekleme);
+      const url = sira.shift();
+      if (bitti || !url) return;
+      const iptal = new AbortController(), sinir = setTimeout(() => iptal.abort(), 25000);
+      iptaller.push(iptal);
+      acik++;
+      if (sira.length) bekleme = setTimeout(baslat, 3000);
+      fetch(url, { method: 'POST', body: new URLSearchParams({ data: sorgu }), signal: iptal.signal }).then(async y => {
+        if (!y.ok) throw new Error('HTTP ' + y.status);
+        const v = await y.json();
+        if (v.remark && /error|timed out/i.test(v.remark)) throw new Error(v.remark);
+        if (bitti) return;
+        bitti = true;
+        clearTimeout(bekleme);
+        depo.koy('yc-sunucu', url);
+        coz(v.elements);
+        iptaller.forEach(x => x !== iptal && x.abort());
+      }).catch(e => {
+        acik--;
+        if (bitti) return;
+        if (sira.length) baslat();
+        else if (!acik) { bitti = true; reddet(e); }
+      }).finally(() => clearTimeout(sinir));
+    };
+    baslat();
+  });
 }
 
 function ayikla(ogeler) {
@@ -1065,40 +1086,42 @@ function ayikla(ogeler) {
 
 async function camileriGetir() {
   const no = ++istekNo, merkez = yer;
-  // Sunucuya tam konum yerine ~100 m'ye yuvarlanmış konum gider; mesafeler cihazda hesaplanır
-  const lat = merkez.lat.toFixed(3), lon = merkez.lon.toFixed(3), anahtar = lat + ',' + lon;
   $('tekrar').hidden = true;
   camiler = []; gosterilen = SAYFA;
   camileriGoster();
-  const onbellek = depo.al('yc-camiler');
-  let liste = onbellek && onbellek.anahtar === anahtar && Date.now() - onbellek.zaman < 3 * GUN ? onbellek.liste : null;
-  if (!liste) {
-    $('camiDurum').textContent = 'Camiler aranıyor…';
-    try {
-      for (const r of YARICAPLAR) {
-        liste = ayikla(await overpass(`[out:json][timeout:14];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${r},${lat},${lon});out center;`));
-        if (no !== istekNo) return;
-        if (liste.length >= YETERLI) break;
-      }
-      if (liste.length) depo.koy('yc-camiler', { anahtar, zaman: Date.now(), liste });
-    } catch {
+  // Yakın zamanda buraya yakın bir yerde arandıysa liste cihazdan anında gelir
+  const o = depo.al('yc-camiler2');
+  if (o && mesafe(o, merkez) < 300 && Date.now() - o.zaman < 7 * GUN) return listeyiUygula(merkez, o.liste);
+
+  // Sunucuya tam konum yerine ~100 m'ye yuvarlanmış konum gider; mesafeler cihazda hesaplanır
+  const lat = merkez.lat.toFixed(3), lon = merkez.lon.toFixed(3);
+  $('camiDurum').textContent = 'Camiler aranıyor…';
+  const yavas = setTimeout(() => { if (no === istekNo && !camiler.length) $('camiDurum').textContent = 'Camiler aranıyor, sunucu bugün biraz yavaş…'; }, 7000);
+  let liste = [];
+  try {
+    for (const r of YARICAPLAR) {
+      liste = ayikla(await overpass(`[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${r},${lat},${lon});out center;`));
       if (no !== istekNo) return;
-      $('camiDurum').textContent = navigator.onLine
-        ? 'Cami listesi alınamadı. Sunucu yoğun olabilir, biraz sonra tekrar dene.'
-        : 'İnternet bağlantısı yok. Bağlanınca tekrar dene.';
-      $('tekrar').hidden = false;
-      return;
+      if (liste.length) listeyiUygula(merkez, liste); // bulunanları hemen göster, azsa aramayı genişlet
+      if (liste.length >= YETERLI) break;
     }
-  }
+    if (liste.length) depo.koy('yc-camiler2', { lat: +lat, lon: +lon, zaman: Date.now(), liste });
+    else $('camiDurum').textContent = '15 km içinde kayıtlı cami bulunamadı.';
+  } catch {
+    if (no !== istekNo || camiler.length) return; // yakındakiler zaten ekranda
+    $('camiDurum').textContent = navigator.onLine
+      ? 'Cami listesi alınamadı. Sunucu yoğun olabilir, biraz sonra tekrar dene.'
+      : 'İnternet bağlantısı yok. Bağlanınca tekrar dene.';
+    $('tekrar').hidden = false;
+  } finally { clearTimeout(yavas); }
+}
+
+function listeyiUygula(merkez, liste) {
   camiler = liste.map(c => ({ ...c, m: mesafe(merkez, c) })).sort((a, b) => a.m - b.m).slice(0, EN_FAZLA);
   const nereye = merkez.tur === 'sehir' ? `${merkez.ad} merkezine` : 'Sana';
-  $('camiDurum').textContent = camiler.length
-    ? `${nereye} en yakın cami ${mesafeYaz(camiler[0].m)} uzakta.`
-    : '15 km içinde kayıtlı cami bulunamadı.';
+  $('camiDurum').textContent = `${nereye} en yakın cami ${mesafeYaz(camiler[0].m)} uzakta.`;
   camileriGoster();
-  if (camiler.length) {
-    harita.fitBounds(L.latLngBounds([[merkez.lat, merkez.lon], ...camiler.slice(0, 5).map(c => [c.lat, c.lon])]), { padding: [36, 36], maxZoom: 17 });
-  }
+  harita.fitBounds(L.latLngBounds([[merkez.lat, merkez.lon], ...camiler.slice(0, 5).map(c => [c.lat, c.lon])]), { padding: [36, 36], maxZoom: 17 });
 }
 
 function tarifBagi(c, sinif) {
@@ -1194,20 +1217,29 @@ function konumAl(sessiz) {
     return;
   }
   if (!sessiz) { $('konumBtn').disabled = true; $('konumDurum').textContent = 'Konumun alınıyor…'; }
-  navigator.geolocation.getCurrentPosition(p => {
+  // Hızlı (baz istasyonu/Wi-Fi) ve hassas (GPS) konum birlikte istenir: ilk gelenle başlanır, hassas olan düzeltir
+  let bekleyen = sessiz ? 1 : 2, hassasGeldi = false, geldi = false;
+  const al = hassas => navigator.geolocation.getCurrentPosition(p => {
+    bekleyen--;
+    if (no !== konumNo || (!hassas && hassasGeldi)) return; // şehir seçildi ya da daha iyisi var
+    hassasGeldi ||= hassas;
+    const ilk = !geldi && !sessiz;
+    geldi = true;
     $('konumBtn').disabled = false;
-    if (no !== konumNo) return; // bu arada şehir seçildi
     const yeni = { lat: p.coords.latitude, lon: p.coords.longitude, ad: 'Konumum', tur: 'konum' };
-    // Arka planda yenilerken yer pek değişmediyse ekranı baştan çizme
-    if (sessiz && yer && yer.tur === 'konum' && mesafe(yer, yeni) < 100) return;
+    // Yer pek değişmediyse ekranı baştan çizme
+    if (!ilk && yer && yer.tur === 'konum' && mesafe(yer, yeni) < 100) return;
     yerSec(yeni);
   }, h => {
+    bekleyen--;
+    if (no !== konumNo || sessiz || geldi || bekleyen) return;
     $('konumBtn').disabled = false;
-    if (sessiz || no !== konumNo) return;
     $('konumDurum').textContent = h.code === 1
       ? 'Konum izni kapalı. Tarayıcı ayarlarından bu siteye izin ver ya da listeden şehrini seç.'
       : 'Konumun bulunamadı. Tekrar dene ya da listeden şehrini seç.';
-  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }, { enableHighAccuracy: hassas, timeout: hassas ? 20000 : 10000, maximumAge: hassas ? 60000 : 300000 });
+  if (!sessiz) al(false);
+  al(true);
 }
 
 /* ---------- Başlangıç ---------- */
