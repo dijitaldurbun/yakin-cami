@@ -1337,18 +1337,27 @@ function pusulaCiz() {
   if (kibleDogru && !once) navigator.vibrate?.(60);
 }
 
+// Ekranın üst kenarının baktığı yön. Tabletlerde ve yan tutulan telefonlarda ekran, sensörün eksenlerine göre dönüktür;
+// açıları toplamak cihaz eğikken yanlış sonuç verir, bu yüzden üst kenar yere izdüşürülür
+function ustYon(alfa, beta, gama, ekran) {
+  const r = Math.PI / 180, a = alfa * r, b = (beta || 0) * r, g = (gama || 0) * r, s = Math.sin(ekran * r), c = Math.cos(ekran * r);
+  const x = s * Math.cos(g), y = c * Math.cos(b) + s * Math.sin(g) * Math.sin(b);
+  return Math.atan2(x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)) / r;
+}
+
 function yonGeldi(e) {
+  const ekran = screen.orientation?.angle ?? window.orientation ?? 0;
   let ham;
-  if (Number.isFinite(e.webkitCompassHeading)) { if (e.webkitCompassAccuracy < 0) return; ham = e.webkitCompassHeading; } // iPhone
-  else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) ham = 360 - e.alpha;
+  if (Number.isFinite(e.webkitCompassHeading)) { if (e.webkitCompassAccuracy < 0) return; ham = e.webkitCompassHeading + ekran; } // iPhone
+  else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) ham = ustYon(e.alpha, e.beta, e.gamma, ekran);
   else return;
   if (!sensorVar) { sensorVar = true; clearTimeout(pusulaSuresi); }
   const dik = Math.abs(e.beta) > 60 || Math.abs(e.gamma) > 60;
   $('kibleNot').textContent = dik
-    ? 'Telefonu yere paralel tut, pusula böyle doğru gösterir.'
-    : 'Telefonu yere paralel tut. Yön şaşıyorsa metalden ve mıknatıslı kılıftan uzaklaş, telefonu havada 8 çizerek birkaç kez çevir.';
+    ? 'Cihazı yere paralel tut, pusula böyle doğru gösterir.'
+    : 'Cihazı yere paralel tut. Yön şaşıyorsa mıknatıslı kılıfı çıkar, metalden uzaklaş ve cihazı havada 8 çizerek birkaç kez çevir.';
   if (dik) return;
-  const yeni = ham + sapma + (screen.orientation?.angle ?? window.orientation ?? 0);
+  const yeni = ham + sapma;
   yon = yon == null ? (yeni % 360 + 360) % 360 : (yon + farkAl(yeni, yon) * .2 + 360) % 360; // titremeyi yumuşat
   if (!kareBekliyor) { kareBekliyor = true; requestAnimationFrame(pusulaCiz); }
 }
@@ -1367,7 +1376,7 @@ async function kibleAc(acik) {
   if (!acik) return;
   yon = null; sensorVar = kibleDogru = false;
   kibleYaz('Pusula açılıyor…');
-  $('kibleNot').textContent = 'Telefonu yere paralel tut.';
+  $('kibleNot').textContent = 'Cihazı yere paralel tut.';
   pusulaCiz();
   // iPhone ve yeni Chrome ayrıca izin ister (istek düğmeye basınca yapılmalıdır). Yanıt beklenmez: sensör veri veriyorsa pusula çalışır
   addEventListener(YON_OLAYI, yonGeldi);
