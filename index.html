@@ -738,8 +738,8 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .liste-vakit time{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
 .liste-vakit .sirada{background:#fff;color:#12324f}
 
-.sekmeler{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;max-width:26rem;margin:.6rem auto 0;padding:.25rem;border-radius:1rem;background:#0000003d}
-.sekmeler button{min-height:2.75rem;border:0;border-radius:.8rem;background:none;font-weight:650}
+.sekmeler{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;max-width:26rem;margin:.6rem auto 0;padding:.25rem;border-radius:1rem;background:#0000003d}
+.sekmeler button{min-height:2.75rem;padding:0;font-size:.9375rem;border:0;border-radius:.8rem;background:none;font-weight:650}
 .sekmeler [aria-selected=true]{background:#fff;color:#12324f}
 .kible{text-align:center}
 .kible .yon{margin-top:1.25rem;font-size:1.5rem;font-weight:700;line-height:1.25;min-height:1.25em;text-wrap:balance}
@@ -768,6 +768,38 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .cipler input{width:1.2rem;height:1.2rem}
 .ayar .ikincil{color:var(--yazi);margin-top:0}
 .ayar .ana{margin-top:1rem;background:var(--vurgu);color:var(--vurgu-yazi)}
+.pil{border-left:.35rem solid #ffb84d}
+.pil h3{margin:0;font-size:1.0625rem;line-height:1.3;font-weight:700;text-wrap:balance}
+.pil p{margin-top:.35rem;font-size:.9375rem;line-height:1.45}
+.pil div{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.ayar.pil .ana,.ayar.pil .ikincil{flex:1 1 7rem;margin:0;padding-inline:.6rem}
+.imsakiye{max-width:46rem;margin:.9rem auto 0;padding:.75rem;border-radius:1rem;background:var(--yuzey);color:var(--yazi)}
+.ay{display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:center;line-height:1.3}
+.ay h2{font-size:1.1875rem}
+.ay p{color:var(--soluk);font-size:.9375rem}
+.ay button{flex:none;width:2.75rem;height:2.75rem;padding:0;border:1px solid var(--cizgi);border-radius:.75rem;background:none;font-size:1.375rem;line-height:1}
+.ay button:disabled{opacity:.35;cursor:default}
+.duz{display:block;width:100%;min-height:2.75rem;margin-top:.25rem;padding:0;border:0;background:none;color:var(--vurgu);font-weight:650}
+.bugunku{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.7rem;text-align:center;line-height:1.25}
+.bugunku p{padding:.55rem;border-radius:.75rem;background:var(--zemin)}
+.bugunku b{display:block;font-size:1.625rem;font-variant-numeric:tabular-nums}
+.imsakiye table{width:100%;margin-top:.35rem;border-collapse:collapse;table-layout:fixed;font-size:.9375rem;font-variant-numeric:tabular-nums;text-align:center}
+.imsakiye thead th{padding:.45rem 0;font-size:.8125rem;font-weight:600;color:var(--soluk)}
+.imsakiye th:first-child{width:19%;padding-left:.4rem;text-align:left;white-space:nowrap}
+.imsakiye tbody :is(th,td){padding-block:.5rem;border-top:1px solid var(--cizgi)}
+.imsakiye td{padding-inline:0}
+.imsakiye small{font-size:.8125rem;font-weight:400;color:var(--soluk)}
+.imsakiye tbody .bugun :is(th,td){border-color:transparent;background:var(--vurgu);color:var(--vurgu-yazi);font-weight:700}
+.imsakiye .bugun small{color:inherit}
+.imsakiye .bugun th{border-radius:.6rem 0 0 .6rem}
+.imsakiye .bugun td:last-child{border-radius:0 .6rem .6rem 0}
+.imsakiye .kadir :is(th,td){background:#ffd16640}
+.imsakiye th span{display:block;font-size:.8125rem;font-weight:650}
+.ramazan th:first-child{width:46%}
+.ramazan td{font-size:1.125rem;font-weight:700}
+.imsakiye .ince{text-align:center}
+#bayram{font-weight:650;color:var(--yazi)}
+@media (max-width:23.4rem){.imsakiye{padding-inline:.35rem}.imsakiye:not(.ramazan) table{font-size:.78rem;letter-spacing:-.01em}.imsakiye:not(.ramazan) .bugun td{font-weight:600}.ramazan th:first-child{width:56%}.ramazan td{font-size:1rem}.imsakiye:not(.ramazan) :is(thead th,small){font-size:.6875rem}}
 .ince{margin-top:.6rem;font-size:.9375rem;line-height:1.45;color:var(--soluk)}
 .ince:empty{display:none}
 .bag{padding:0;border:0;background:none;color:var(--vurgu);font-weight:650;text-decoration:underline;text-underline-offset:.15em}
@@ -848,9 +880,10 @@ footer p+p{margin-top:.6rem}
     </section>
 
     <div id="vakitler" hidden>
-    <div class="sekmeler" role="tablist" aria-label="Vakitler ve kıble">
+    <div class="sekmeler" role="tablist" aria-label="Vakitler, kıble ve imsakiye">
       <button type="button" role="tab" id="sekmeVakit" aria-controls="vakitPanel" aria-selected="true">Vakitler</button>
       <button type="button" role="tab" id="sekmeKible" aria-controls="kible" aria-selected="false" tabindex="-1"><span aria-hidden="true">🕋</span> Kıble</button>
+      <button type="button" role="tab" id="sekmeImsakiye" aria-controls="imsakiye" aria-selected="false" tabindex="-1">İmsakiye</button>
     </div>
     <div id="kible" class="kible" role="tabpanel" aria-labelledby="sekmeKible" hidden>
       <p class="yon" id="kibleYon" role="status"></p>
@@ -865,6 +898,19 @@ footer p+p{margin-top:.6rem}
       <p class="aci" id="kibleAci"></p>
       <p class="kible-not" id="kibleNot"></p>
     </div>
+    <div id="imsakiye" class="imsakiye" role="tabpanel" aria-labelledby="sekmeImsakiye" hidden>
+      <div class="ay">
+        <button type="button" id="ayGeri" aria-label="Önceki">‹</button>
+        <div aria-live="polite"><h2 id="ayAdi"></h2><p id="ayYer"></p></div>
+        <button type="button" id="ayIleri" aria-label="Sonraki">›</button>
+      </div>
+      <button type="button" class="duz" id="ramazanaGit" hidden></button>
+      <div class="bugunku" id="iftarKutu" hidden><p>İmsak<b id="bugunImsak"></b></p><p>İftar<b id="bugunIftar"></b></p></div>
+      <button type="button" class="duz" id="gecenler" hidden></button>
+      <table id="ayTablo" aria-labelledby="ayAdi"><thead></thead><tbody></tbody></table>
+      <p class="ince" id="bayram"></p>
+      <p class="ince">Vakitler Diyanet’ten birkaç dakika farklı olabilir. Oruç için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet takvimini</a> esas al.</p>
+    </div>
     <div id="vakitPanel" role="tabpanel" aria-labelledby="sekmeVakit">
       <div class="sayac">
         <p id="siradaki"></p>
@@ -875,6 +921,11 @@ footer p+p{margin-top:.6rem}
       <ol class="liste-vakit" id="vakitListe"></ol>
       <div class="bildirim" id="bildirim" hidden>
         <button type="button" class="bildirim-ac" id="bildirimAc" aria-expanded="false" aria-controls="bildirimAyar"><span aria-hidden="true">🔔</span> Vakit bildirimi: <span id="bildirimOzet">kapalı</span></button>
+        <section class="ayar pil" id="pilUyari" aria-labelledby="pilBaslik" hidden>
+          <h3 id="pilBaslik">Bildirimin zamanında gelmesi için pil kısıtlamasını kaldır</h3>
+          <p>Yoksa telefonun, uygulama kapalıyken bildirimi durdurabilir. <span id="pilNasil"></span></p>
+          <div><button type="button" class="ana" id="pilAyar">Ayarları aç</button><button type="button" class="ikincil" id="pilTamam">Yaptım</button></div>
+        </section>
         <div class="ayar" id="bildirimAyar" hidden>
           <label class="satir"><span>Vakit girince haber ver</span><input type="checkbox" role="switch" id="bildirimAcik"></label>
           <div id="bildirimIc" hidden>
@@ -889,7 +940,7 @@ footer p+p{margin-top:.6rem}
             <button type="button" class="ana genis" id="bildirimDene">10 saniye sonra dene</button>
             <p class="ince" id="bildirimDurum" role="status"></p>
             <p class="ince">Telefon kilitliyken ekranı kaplar, kullanırken üstte kart olarak çıkar. Telefonun sessizdeyse ses çalmaz.</p>
-            <p class="ince" id="xiaomi" hidden>Xiaomi, Redmi ve POCO telefonlarda <button type="button" class="bag" id="uygulamaAyari">uygulama ayarlarından</button> “Otomatik başlatma”yı ve diğer izinlerde “Kilit ekranında göster”i aç.</p>
+            <p class="ince" id="pilNot" hidden>Bildirim gelmiyor veya geç mi geliyor? <button type="button" class="bag" id="pilGoster">Pil ayarını yeniden göster</button></p>
           </div>
         </div>
       </div>
@@ -1053,6 +1104,7 @@ const mesafeYaz = m => m < 995
 let yer = null; // {lat, lon, ad, tur: 'konum' | 'sehir'}
 // Vakitler tam konuma göre ya da (Diyanet takvimiyle aynı olsun diye) seçilen il merkezine göre hesaplanır
 let vakitYer = null;
+let sekme = 0; // 0 vakitler, 1 kıble, 2 imsakiye
 const saatDilimi = () => yer.tur === 'sehir' ? 'Europe/Istanbul' : Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /* ---------- Ezan vakitleri ---------- */
@@ -1111,6 +1163,8 @@ function vakitGuncelle() {
       li.append(el('span', '', v[1]), t);
       return li;
     }));
+    // Gün veya yer değişti: açık imsakiye de yenilenir
+    if (sekme === 2) { sayfalariKur(); imsakiyeCiz(); }
   }
 
   let sira = bugun.findIndex(t => t > simdi);
@@ -1183,7 +1237,12 @@ function bildirimGoster(hata) {
   for (const x of document.getElementsByName('ses')) x.checked = x.value === ayar.ses;
   $('sesDosya').textContent = ayar.dosyaAdi ? `Kendi sesim: ${ayar.dosyaAdi}` : 'Kendi ses dosyam';
   $('sesSec').textContent = ayar.dosyaAdi ? 'Başka dosya seç' : 'Dosya seç';
-  $('xiaomi').hidden = !/xiaomi|redmi|poco/.test(ayar.marka);
+  const pilTamam = !!depo.al('yc-pil-tamam');
+  $('pilUyari').hidden = !ayar.acik || pilTamam;
+  $('pilNot').hidden = !pilTamam;
+  $('pilNasil').textContent = /xiaomi|redmi|poco/.test(ayar.marka)
+    ? 'Açılan sayfada “Otomatik başlatma”yı aç, “Pil tasarrufu”nu “Kısıtlama yok” yap, “Diğer izinler”de “Kilit ekranında göster”e izin ver.'
+    : 'Açılan sayfada “Pil” bölümüne gir, “Kısıtlanmamış” veya “Kısıtlama yok” seçeneğini işaretle.';
   $('bildirimIzin').replaceChildren(...IZINLER.filter(i => !ayar[i[0]]).map(([ad, metin]) => {
     const s = el('div', 'izin'), b = el('button', 'ikincil', 'İzin ver');
     b.type = 'button';
@@ -1223,7 +1282,10 @@ function bildirimKur() {
     bildirimKaydet();
   });
   $('sesSec').addEventListener('click', () => kopru.sesSec());
-  $('uygulamaAyari').addEventListener('click', () => kopru.izin('uygulama'));
+  $('pilAyar').addEventListener('click', () => kopru.izin('uygulama'));
+  const pil = tamam => { depo.koy('yc-pil-tamam', tamam); bildirimGoster(); $(tamam ? 'bildirimAc' : 'pilAyar').focus(); };
+  $('pilTamam').addEventListener('click', () => pil(true));
+  $('pilGoster').addEventListener('click', () => pil(false));
   $('bildirimDene').addEventListener('click', () => {
     kopru.dene();
     $('bildirimDurum').textContent = ayar.bildirim ? 'Şimdi ekranı kilitle, bildirim 10 saniye sonra gelecek.' : 'Önce bildirim iznini ver.';
@@ -1300,12 +1362,6 @@ function pusulaYok(neden) {
 
 async function kibleAc(acik) {
   kibleAcik = acik;
-  $('kible').hidden = !acik;
-  $('vakitPanel').hidden = acik;
-  for (const [id, secili] of [['sekmeKible', acik], ['sekmeVakit', !acik]]) {
-    $(id).setAttribute('aria-selected', secili);
-    $(id).tabIndex = secili ? 0 : -1;
-  }
   removeEventListener(YON_OLAYI, yonGeldi);
   clearTimeout(pusulaSuresi);
   if (!acik) return;
@@ -1322,6 +1378,88 @@ async function kibleAc(acik) {
   if (!kibleAcik || sensorVar) return;
   if (izin === 'granted') { removeEventListener(YON_OLAYI, yonGeldi); addEventListener(YON_OLAYI, yonGeldi); }
   bekle(izin === 'granted' ? 'Bu cihazda pusula sensörü olmayabilir.' : 'Hareket ve yön sensörü izni kapalı olabilir.');
+}
+
+/* ---------- İmsakiye ---------- */
+// Diyanet takvimine göre: ilk oruç günü, kaç gün sürdüğü, Kadir Gecesi'nin kaçıncı oruç gününün akşamı olduğu. Liste boşken Ramazan sayfası görünmez.
+// Ramazan yaklaşınca eklenecek: { y: 2027, a: 2, g: 8, gun: 29, kadir: 26 }
+const RAMAZANLAR = [];
+let sayfalar = [], sayfaNo = -1, gecenAcik = false;
+const gunNo = (y, a, g) => Date.UTC(y, a - 1, g) / GUN;
+const gunYaz = (no, bicim) => new Date(no * GUN).toLocaleDateString('tr-TR', { timeZone: 'UTC', ...bicim });
+const bugunNo = () => gunNo(...new Intl.DateTimeFormat('en-CA', { timeZone: saatDilimi(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number));
+
+// İçinde bulunulan aydan başlayarak bir yıl; Ramazan kendi sayfasıyla araya girer
+function sayfalariKur() {
+  const b = new Date(bugunNo() * GUN), y = b.getUTCFullYear(), a = b.getUTCMonth();
+  sayfalar = Array.from({ length: 12 }, (_, i) => {
+    const ilk = Date.UTC(y, a + i, 1) / GUN;
+    return { ilk, gun: Date.UTC(y, a + i + 1, 1) / GUN - ilk, ad: gunYaz(ilk, { month: 'long', year: 'numeric' }) };
+  });
+  for (const r of RAMAZANLAR) {
+    const ilk = gunNo(r.y, r.a, r.g), yeri = sayfalar.findIndex(s => s.ilk + s.gun > ilk);
+    if (ilk + r.gun > bugunNo() && ilk < sayfalar[11].ilk + sayfalar[11].gun) sayfalar.splice(yeri, 0, { ilk, gun: r.gun, ad: `Ramazan ${r.y}`, kadir: r.kadir, ramazan: true });
+  }
+  sayfaNo = Math.max(0, sayfalar.findIndex(s => s.ramazan && s.ilk <= bugunNo()));
+  gecenAcik = false;
+}
+
+function imsakiyeCiz() {
+  const s = sayfalar[sayfaNo], b = bugunNo(), tz = saatDilimi();
+  const saat = new Intl.DateTimeFormat('tr-TR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const vakitler = no => { const d = new Date(no * GUN); return hesapla(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()).map(t => isNaN(t) ? '–' : saat.format(t)); };
+  const icinde = b >= s.ilk && b < s.ilk + s.gun, gecen = icinde ? b - s.ilk : 0;
+  const yerYaz = yer.tur === 'sehir' ? yer.ad : $('vakitSec').value || 'Tam konumun';
+  $('ayAdi').textContent = s.ad;
+  $('ayYer').textContent = s.ramazan && icinde ? `${yerYaz}, bugün ${gecen + 1}. gün` : yerYaz;
+  $('ayGeri').disabled = !sayfaNo;
+  $('ayIleri').disabled = sayfaNo === sayfalar.length - 1;
+  const r = sayfalar.find(x => x.ramazan);
+  $('ramazanaGit').hidden = !r || s.ramazan;
+  if (r) $('ramazanaGit').textContent = `🌙 ${r.ad} imsakiyesi`;
+  $('iftarKutu').hidden = !(s.ramazan && icinde);
+  if (s.ramazan && icinde) { const v = vakitler(b); $('bugunImsak').textContent = v[0]; $('bugunIftar').textContent = v[4]; }
+  // Bugün hep ekranda olsun diye geçen günler katlanır
+  $('gecenler').hidden = gecen < 4;
+  $('gecenler').textContent = gecenAcik ? 'Geçen günleri gizle' : `Geçen ${gecen} günü göster`;
+  $('gecenler').setAttribute('aria-expanded', gecenAcik);
+  $('imsakiye').classList.toggle('ramazan', !!s.ramazan);
+  const bas = el('tr');
+  bas.append(...['Gün', ...(s.ramazan ? ['İmsak', 'İftar'] : VAKITLER.map(v => v[1]))].map(x => { const h = el('th', '', x); h.scope = 'col'; return h; }));
+  $('ayTablo').tHead.replaceChildren(bas);
+  const satirlar = [];
+  for (let i = gecen >= 4 && !gecenAcik ? gecen : 0; i < s.gun; i++) {
+    const no = s.ilk + i, tr = el('tr', no === b ? 'bugun' : s.kadir === i + 1 ? 'kadir' : ''), h = el('th'), v = vakitler(no);
+    if (no === b) tr.setAttribute('aria-current', 'date');
+    h.scope = 'row';
+    h.append(s.ramazan ? `${i + 1}. gün ` : `${i + 1} `, el('small', '', gunYaz(no, s.ramazan ? { day: 'numeric', month: 'short', weekday: 'short' } : { weekday: 'short' })));
+    if (s.kadir === i + 1) h.append(el('span', '', 'Kadir Gecesi'));
+    tr.append(h, ...(s.ramazan ? [v[0], v[4]] : v).map(x => el('td', '', x)));
+    satirlar.push(tr);
+  }
+  $('ayTablo').tBodies[0].replaceChildren(...satirlar);
+  $('bayram').textContent = s.ramazan ? `Ramazan Bayramı: ${gunYaz(s.ilk + s.gun, { day: 'numeric', month: 'long', weekday: 'long' })}` : '';
+}
+
+function sayfaAc(no) {
+  if (!sayfalar[no]) return;
+  sayfaNo = no;
+  gecenAcik = false;
+  imsakiyeCiz();
+}
+
+/* ---------- Sekmeler ---------- */
+const SEKMELER = [['sekmeVakit', 'vakitPanel'], ['sekmeKible', 'kible'], ['sekmeImsakiye', 'imsakiye']];
+function sekmeAc(no) {
+  if (no === sekme) return;
+  sekme = no;
+  SEKMELER.forEach(([dugme, panel], i) => {
+    $(dugme).setAttribute('aria-selected', i === no);
+    $(dugme).tabIndex = i === no ? 0 : -1;
+    $(panel).hidden = i !== no;
+  });
+  if (kibleAcik !== (no === 1)) kibleAc(no === 1);
+  if (no === 2) { sayfalariKur(); imsakiyeCiz(); }
 }
 
 /* ---------- Camiler ---------- */
@@ -1590,12 +1728,15 @@ $('vakitSec').addEventListener('change', e => {
 });
 kadranCiz();
 bildirimKur();
-$('sekmeKible').addEventListener('click', () => kibleAcik || kibleAc(true));
-$('sekmeVakit').addEventListener('click', () => kibleAcik && kibleAc(false));
+SEKMELER.forEach(([dugme], i) => $(dugme).addEventListener('click', () => sekmeAc(i)));
+$('ayGeri').addEventListener('click', () => sayfaAc(sayfaNo - 1));
+$('ayIleri').addEventListener('click', () => sayfaAc(sayfaNo + 1));
+$('ramazanaGit').addEventListener('click', () => { sayfaAc(sayfalar.findIndex(s => s.ramazan)); $('ayGeri').focus(); });
+$('gecenler').addEventListener('click', () => { gecenAcik = !gecenAcik; imsakiyeCiz(); });
 document.querySelector('.sekmeler').addEventListener('keydown', e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  kibleAc(!kibleAcik);
-  $(kibleAcik ? 'sekmeKible' : 'sekmeVakit').focus();
+  sekmeAc((sekme + (e.key === 'ArrowRight' ? 1 : 2)) % 3);
+  $(SEKMELER[sekme][0]).focus();
 });
 $('konumBtn').addEventListener('click', () => konumAl(false));
 $('yerDegistir').addEventListener('click', () => secimAc($('secim').hidden));

@@ -1,5 +1,5 @@
 // Site dosyaları: önce ağ, ağ yoksa önbellek. Harita ve cami istekleri önbelleğe alınmaz.
-const AD = 'yakin-cami-8';
+const AD = 'yakin-cami-9';
 const DOSYALAR = ['./', 'manifest.json', 'gizlilik.html', 'harita.js', 'camiler.json', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
