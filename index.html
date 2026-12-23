@@ -932,7 +932,9 @@ footer p+p{margin-top:.6rem}
             <div id="bildirimIzin"></div>
             <fieldset><legend>Hangi vakitler?</legend><div class="cipler" id="bildirimVakit"></div></fieldset>
             <fieldset><legend>Ses</legend>
-              <label class="satir"><span>Yumuşak çan</span><input type="radio" name="ses" value="can"></label>
+              <label class="satir" id="sesEski"><span>Uygulama sesi</span><input type="radio" name="ses" value="can"></label>
+              <label class="satir"><span>Ney</span><input type="radio" name="ses" value="ney"></label>
+              <label class="satir"><span>Tahta tını</span><input type="radio" name="ses" value="tahta"></label>
               <label class="satir"><span id="sesDosya">Kendi ses dosyam</span><input type="radio" name="ses" value="dosya"></label>
               <button type="button" class="ikincil" id="sesSec">Dosya seç</button>
               <label class="satir"><span>Yalnızca titreşim</span><input type="radio" name="ses" value="titresim"></label>
@@ -1210,6 +1212,11 @@ function yayCiz(simdi) {
 
 /* ---------- Vakit bildirimi (yalnızca Android uygulamasında) ---------- */
 const kopru = window.YakinCamiBildirim;
+// Telefon bildirim tarafında hata verirse (ör. alarm kurulamazsa) harita, liste ve sayaç bundan etkilenmesin
+function kopruCagir(ad, ...veri) {
+  try { return { yanit: kopru[ad](...veri) }; } catch (e) { console.warn('Bildirim köprüsü:', ad, e); return { hata: true }; }
+}
+const KURULAMADI = 'Telefonun bildirimi kurmaya izin vermedi. Bildirimi kapatıp yeniden aç, düzelmezse bize yaz.';
 const IZINLER = [
   ['bildirim', 'Bildirim göstermeye izin ver. Bu olmadan haber gelmez.'],
   ['tamZaman', 'Tam vaktinde gelmesi için “Alarmlar ve hatırlatıcılar” iznini aç.'],
@@ -1224,17 +1231,24 @@ function bildirimVakitleri() {
   const [y, a, g] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
   const liste = [];
   for (let i = 0; i < 120; i++) liste.push(...hesapla(y, a, g + i).map(Number));
-  if (liste.every(Number.isFinite)) kopru.vakitler(JSON.stringify({ dilim: tz, liste }));
+  if (liste.every(Number.isFinite) && kopruCagir('vakitler', JSON.stringify({ dilim: tz, liste })).hata && ayar?.acik) $('bildirimDurum').textContent = KURULAMADI;
 }
 
 function bildirimGoster(hata) {
-  ayar = JSON.parse(kopru.durum());
+  const d = kopruCagir('durum');
+  if (d.hata) return;
+  ayar = JSON.parse(d.yanit);
   $('bildirim').hidden = false;
   $('bildirimOzet').textContent = !ayar.acik ? 'kapalı' : ayar.bildirim ? 'açık' : 'izin gerekiyor';
   $('bildirimAcik').checked = ayar.acik;
   $('bildirimIc').hidden = !ayar.acik;
   [...$('bildirimVakit').querySelectorAll('input')].forEach((x, i) => { x.checked = ayar.vakitler[i]; });
-  for (const x of document.getElementsByName('ses')) x.checked = x.value === ayar.ses;
+  // 1.1.0 ve öncesi yeni sesleri tanımaz (sesler alanı gelmez): güncellenene kadar tek uygulama sesi görünür
+  $('sesEski').hidden = !!ayar.sesler;
+  for (const x of document.getElementsByName('ses')) {
+    if (x.value === 'ney' || x.value === 'tahta') x.parentElement.hidden = !ayar.sesler?.includes(x.value);
+    x.checked = x.value === ayar.ses;
+  }
   $('sesDosya').textContent = ayar.dosyaAdi ? `Kendi sesim: ${ayar.dosyaAdi}` : 'Kendi ses dosyam';
   $('sesSec').textContent = ayar.dosyaAdi ? 'Başka dosya seç' : 'Dosya seç';
   const pilTamam = !!depo.al('yc-pil-tamam');
@@ -1246,7 +1260,7 @@ function bildirimGoster(hata) {
   $('bildirimIzin').replaceChildren(...IZINLER.filter(i => !ayar[i[0]]).map(([ad, metin]) => {
     const s = el('div', 'izin'), b = el('button', 'ikincil', 'İzin ver');
     b.type = 'button';
-    b.addEventListener('click', () => kopru.izin(ad));
+    b.addEventListener('click', () => kopruCagir('izin', ad));
     s.append(el('span', '', metin), b);
     return s;
   }));
@@ -1255,13 +1269,13 @@ function bildirimGoster(hata) {
 
 function bildirimKaydet() {
   const oncekiAcik = ayar.acik;
-  kopru.kaydet(JSON.stringify({
+  const kayit = kopruCagir('kaydet', JSON.stringify({
     acik: $('bildirimAcik').checked,
     vakitler: [...$('bildirimVakit').querySelectorAll('input')].map(x => x.checked),
-    ses: document.querySelector('[name=ses]:checked')?.value || 'can'
+    ses: document.querySelector('[name=ses]:checked')?.value || ayar.ses
   }));
-  bildirimGoster('');
-  if (!oncekiAcik && ayar.acik && !ayar.bildirim) kopru.izin('bildirim');
+  bildirimGoster(kayit.hata ? KURULAMADI : '');
+  if (!oncekiAcik && ayar.acik && !ayar.bildirim) kopruCagir('izin', 'bildirim');
 }
 
 function bildirimKur() {
@@ -1278,16 +1292,16 @@ function bildirimKur() {
   });
   $('bildirimAyar').addEventListener('change', e => {
     // Dosya seçilmeden "kendi sesim" kaydedilmez: önce dosya seçtirilir
-    if (e.target.value === 'dosya' && e.target.checked && !ayar.dosyaAdi) { bildirimGoster(''); kopru.sesSec(); return; }
+    if (e.target.value === 'dosya' && e.target.checked && !ayar.dosyaAdi) { bildirimGoster(''); kopruCagir('sesSec'); return; }
     bildirimKaydet();
   });
-  $('sesSec').addEventListener('click', () => kopru.sesSec());
-  $('pilAyar').addEventListener('click', () => kopru.izin('uygulama'));
+  $('sesSec').addEventListener('click', () => kopruCagir('sesSec'));
+  $('pilAyar').addEventListener('click', () => kopruCagir('izin', 'uygulama'));
   const pil = tamam => { depo.koy('yc-pil-tamam', tamam); bildirimGoster(); $(tamam ? 'bildirimAc' : 'pilAyar').focus(); };
   $('pilTamam').addEventListener('click', () => pil(true));
   $('pilGoster').addEventListener('click', () => pil(false));
   $('bildirimDene').addEventListener('click', () => {
-    kopru.dene();
+    kopruCagir('dene');
     $('bildirimDurum').textContent = ayar.bildirim ? 'Şimdi ekranı kilitle, bildirim 10 saniye sonra gelecek.' : 'Önce bildirim iznini ver.';
   });
   // Ayarlardan dönünce izinler değişmiş olabilir: uygulama haber verir
@@ -1669,7 +1683,6 @@ function yerSec(yeni) {
   vakitYeriBelirle();
   vakitGuncelle();
   kibleHesapla();
-  bildirimVakitleri();
   haritaKur();
   harita.invalidateSize();
   harita.setView([yer.lat, yer.lon], 15);
@@ -1679,6 +1692,7 @@ function yerSec(yeni) {
     ? L.marker([yer.lat, yer.lon], { icon: L.divIcon({ className: 'ben', iconSize: [20, 20] }), interactive: false, keyboard: false, alt: 'Konumun' }).addTo(harita)
     : null;
   camileriGetir();
+  bildirimVakitleri();
 }
 
 function secimAc(acik) {
@@ -1757,6 +1771,7 @@ $('dahaFazla').addEventListener('click', () => {
   $('camiListe').children[ilkYeni]?.querySelector('button').focus();
 });
 
+setInterval(vakitGuncelle, 1000);
 turkiyeCamileri().catch(() => {}); // önden indir, ilk aramada hazır olsun
 const kayitli = depo.al('yc-yer');
 if (kayitli && Number.isFinite(kayitli.lat) && Number.isFinite(kayitli.lon)) {
@@ -1764,7 +1779,6 @@ if (kayitli && Number.isFinite(kayitli.lat) && Number.isFinite(kayitli.lon)) {
   // Kişi konumunu kullanmayı seçmişti: tazele (uygulamada izin henüz verilmediyse burada sorulur)
   if (kayitli.tur === 'konum') navigator.permissions?.query({ name: 'geolocation' }).then(i => { if (i.state !== 'denied') konumAl(true); }).catch(() => {});
 }
-setInterval(vakitGuncelle, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vakitGuncelle(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
