@@ -853,9 +853,6 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .bag{padding:0;border:0;background:none;color:var(--vurgu);font-weight:650;text-decoration:underline;text-underline-offset:.15em}
 .izin{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.5rem;padding:.6rem .75rem;border:1px solid var(--cizgi);border-radius:.75rem;font-size:.9375rem;line-height:1.35}
 .izin .ikincil{flex:none}
-.vakit-yeri{display:grid;justify-items:center;gap:.3rem;margin-top:1rem;text-align:center;font-size:.9375rem}
-.vakit-yeri select{min-height:2.75rem;min-width:11rem;max-width:100%;padding:.4rem .75rem;border:1px solid #ffffff73;border-radius:.75rem;background:#0000002e;font-size:1rem;font-weight:600}
-.vakit-yeri option{color:#15212e;background:#fff}
 .vakit-not{max-width:52ch;margin:1rem auto 0;text-align:center;font-size:.9375rem;line-height:1.45;text-wrap:pretty}
 .vakit-not a{color:inherit;font-weight:650}
 
@@ -969,10 +966,6 @@ footer p+p{margin-top:.6rem}
       <svg class="yay" id="yay" viewBox="0 0 600 130" aria-hidden="true"></svg>
       <ol class="liste-vakit" id="vakitListe"></ol>
       <p class="vakit-not">🤲 Vakitler <span id="neyeGore">bulunduğun yere</span> göre hesaplandığı için Diyanet’ten birkaç dakika farklı olabilir. Namazını ve orucunu gönül rahatlığıyla eda etmek için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet takvimine</a> de göz at. Allah kabul etsin.</p>
-      <div class="vakit-yeri" id="vakitYeri" hidden>
-        <label for="vakitSec">Vakitlerin hesaplandığı yer</label>
-        <select id="vakitSec"><option value="">Tam konumum</option></select>
-      </div>
     </div>
     </div>
   </div>
@@ -1140,8 +1133,7 @@ const mesafeYaz = m => m < 995
   : `${(m / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km`;
 
 let yer = null; // {lat, lon, ad, tur: 'konum' | 'sehir'}
-// Vakitler tam konuma göre ya da (Diyanet takvimiyle aynı olsun diye) seçilen il merkezine göre hesaplanır
-let vakitYer = null;
+// Vakitler de camiler de hep bu yere göredir: tam konum ya da seçilen şehrin merkezi
 let sekme = 0; // 0 vakitler, 1 kıble, 2 imsakiye
 const saatDilimi = () => yer.tur === 'sehir' ? 'Europe/Istanbul' : Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -1158,7 +1150,7 @@ const GUN = 864e5;
 let gunAnahtari = '', cumaGunu = false, bugun = [], yarinImsak = null, cizilenDakika = -1;
 
 function hesapla(yil, ay, gun) {
-  const k = new adhan.Coordinates(vakitYer.lat, vakitYer.lon);
+  const k = new adhan.Coordinates(yer.lat, yer.lon);
   const p = adhan.CalculationMethod.Turkey();
   p.highLatitudeRule = adhan.HighLatitudeRule.recommended(k);
   const t = new adhan.PrayerTimes(k, new Date(yil, ay - 1, gun), p);
@@ -1170,25 +1162,12 @@ function neyeGoreYaz(il) {
   $('neyeGore').textContent = il ? `${il.match(/\((.+)\)/)?.[1] || il} merkezine` : 'bulunduğun yere';
 }
 
-function vakitYeriBelirle() {
-  vakitYer = yer;
-  $('vakitYeri').hidden = yer.tur !== 'konum';
-  if (yer.tur !== 'konum') return neyeGoreYaz(yer.ad);
-  const s = SEHIRLER.find(x => x[0] === depo.al('yc-vakit-ili'));
-  const il = s && { lat: s[1], lon: s[2] };
-  // Başka bir bölgeye gidildiyse eski il seçimi yanlış vakit göstermesin
-  const gecerli = il && mesafe(yer, il) < 200000;
-  if (gecerli) vakitYer = il;
-  $('vakitSec').value = gecerli ? s[0] : '';
-  neyeGoreYaz(gecerli && s[0]);
-}
-
 function vakitGuncelle() {
   if (!yer) return;
   const simdi = new Date(), tz = saatDilimi();
   const [y, a, g] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })
     .format(simdi).split('-').map(Number);
-  const anahtar = [y, a, g, tz, vakitYer.lat, vakitYer.lon].join();
+  const anahtar = [y, a, g, tz, yer.lat, yer.lon].join();
   if (anahtar !== gunAnahtari) {
     gunAnahtari = anahtar;
     cizilenDakika = -1;
@@ -1572,7 +1551,7 @@ function imsakiyeCiz() {
   const saat = new Intl.DateTimeFormat('tr-TR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const vakitler = no => { const d = new Date(no * GUN); return hesapla(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()).map(t => isNaN(t) ? '–' : saat.format(t)); };
   const icinde = b >= s.ilk && b < s.ilk + s.gun, gecen = icinde ? b - s.ilk : 0;
-  const yerYaz = yer.tur === 'sehir' ? yer.ad : $('vakitSec').value || 'Tam konumun';
+  const yerYaz = yer.tur === 'sehir' ? yer.ad : 'Bulunduğun yer';
   $('ayAdi').textContent = s.ad;
   $('ayYer').textContent = s.ramazan && icinde ? `${yerYaz}, bugün ${gecen + 1}. gün` : yerYaz;
   $('ayGeri').disabled = !sayfaNo;
@@ -1820,7 +1799,7 @@ function yerSec(yeni) {
   $('davet').hidden = true;
   $('konumDurum').textContent = '';
   $('vakitler').hidden = $('camiler').hidden = false;
-  vakitYeriBelirle();
+  neyeGoreYaz(yer.tur === 'sehir' && yer.ad);
   vakitGuncelle();
   bildirimVakitleri(); // haritadan önce: harita açılamasa da bildirimler kurulur
   kibleHesapla();
@@ -1881,13 +1860,6 @@ $('sehirSec').addEventListener('change', e => {
   konumNo++;
   $('konumBtn').disabled = false;
   yerSec({ lat: s[1], lon: s[2], ad: s[0], tur: 'sehir' });
-});
-$('vakitSec').append(...SEHIRLER.map(s => new Option(s[0])));
-$('vakitSec').addEventListener('change', e => {
-  depo.koy('yc-vakit-ili', e.target.value || null);
-  vakitYeriBelirle();
-  vakitGuncelle();
-  bildirimVakitleri();
 });
 kadranCiz();
 bildirimKur();
