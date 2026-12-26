@@ -776,6 +776,12 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .yer[hidden]+.disli{margin-left:auto}
 .disli svg{width:1.4rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .disli.nokta::after{content:"";position:absolute;right:-.05rem;top:-.05rem;width:.85rem;height:.85rem;border:2px solid var(--gok1);border-radius:50%;background:#ffb84d}
+.guncelle{position:fixed;inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom));z-index:1500;max-width:30rem;margin:auto;padding:1.1rem;border-radius:1.4rem;background:var(--yuzey);color:var(--yazi);box-shadow:0 .6rem 2.2rem #0007}
+.guncelle[hidden]{display:none}
+.guncelle h2{font-size:1.1875rem;font-weight:700}
+.guncelle div{display:flex;gap:.6rem;margin-top:.9rem}
+.guncelle button,.guncelle a{flex:1;display:grid;place-items:center;min-height:3rem;border:1px solid var(--cizgi);border-radius:1.5rem;background:none;color:inherit;font-size:1rem;font-weight:650;text-decoration:none}
+.guncelle a{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-yazi)}
 .ayarlar{position:fixed;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:var(--zemin)}
 .ayarlar>header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.4rem;min-height:4rem;padding:calc(.4rem + env(safe-area-inset-top)) .6rem .4rem;background:linear-gradient(var(--gok1),var(--gok2));color:#fff}
 .ayarlar h2{font-size:1.3rem;font-weight:700}
@@ -999,6 +1005,12 @@ footer p+p{margin-top:.6rem}
   <p>Vakitler Diyanet yöntemine göre hesaplanır, resmî takvimden birkaç dakika farklı olabilir. Oruç ve imsak için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet takvimini</a> esas al.</p>
   <p>Cami bilgileri <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ve <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> açık verilerinden gelir, eksik veya yanlış yerde cami olabilir. Son konumun yalnızca bu cihazda saklanır. Türkiye’deki camiler cihazında aranır. Haritayı getirmek için ekrandaki bölge harita sunucusuna iletilir. <a href="gizlilik.html">Gizlilik politikası</a></p>
 </footer>
+
+<section class="guncelle" id="guncelle" aria-labelledby="guncelleBaslik" hidden>
+  <h2 id="guncelleBaslik">Yeni sürüm yayında! <span aria-hidden="true">🕌</span></h2>
+  <p>Play Store’dan güncelleyebilirsin.</p>
+  <div><button type="button" id="guncelleSonra">Sonra</button><a id="guncelleGit" href="https://play.google.com/store/apps/details?id=io.github.dijitaldurbun.yakincami">Güncelle</a></div>
+</section>
 
 <div class="ayarlar" id="ayarlar" role="dialog" aria-modal="true" aria-labelledby="ayarBaslik" hidden>
   <header><button type="button" id="ayarGeri" aria-label="Geri">‹</button><h2 id="ayarBaslik"></h2></header>
@@ -1420,6 +1432,21 @@ function bildirimKur() {
   window.__yakinCamiAyarKapat = () => { const n = !ayarSayfa ? 0 : ayarSayfa === 'ana' ? 1 : 2; if (n) { ayarGoster(''); history.go(-n); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden && calan) { sesSus(); if (ayarSayfa) ayarCiz(); } });
   bildirimGoster();
+  guncellemeGoster();
+}
+
+/* ---------- Güncelleme kartı (yalnızca Android uygulamasında) ---------- */
+// Uygulama Play'deki son sürüm mü? Yeni sürüm herkese açılınca bu ölçüt değişir. 1.2.0'ı "once" alanı ele verir
+const guncelMi = () => !!ayar.once;
+function guncellemeGoster() {
+  if (!ayar || guncelMi()) return;
+  const bekle = +depo.al('yc-guncelle-sonra') || 0, simdi = Date.now();
+  // Telefonun saati geri alınırsa kart sonsuza dek gizli kalmasın
+  if (bekle > simdi && bekle - simdi <= 3 * GUN) return;
+  const kapat = gun => { depo.koy('yc-guncelle-sonra', Date.now() + gun * GUN); $('guncelle').hidden = true; };
+  $('guncelleSonra').onclick = () => kapat(3);
+  $('guncelleGit').onclick = () => kapat(1);
+  $('guncelle').hidden = false;
 }
 
 /* ---------- Kıble ---------- */
