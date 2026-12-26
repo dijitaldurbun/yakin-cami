@@ -782,6 +782,8 @@ h1{font-size:1.25rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .guncelle div{display:flex;gap:.6rem;margin-top:.9rem}
 .guncelle button,.guncelle a{flex:1;display:grid;place-items:center;min-height:3rem;border:1px solid var(--cizgi);border-radius:1.5rem;background:none;color:inherit;font-size:1rem;font-weight:650;text-decoration:none}
 .guncelle a{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-yazi)}
+.aciliyor .gok{min-height:100vh}
+.aciliyor .secim,.aciliyor footer{display:none}
 .ayarlar{position:fixed;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:var(--zemin)}
 .ayarlar>header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.4rem;min-height:4rem;padding:calc(.4rem + env(safe-area-inset-top)) .6rem .4rem;background:linear-gradient(var(--gok1),var(--gok2));color:#fff}
 .ayarlar h2{font-size:1.3rem;font-weight:700}
@@ -901,6 +903,10 @@ footer p+p{margin-top:.6rem}
 }
 @media (prefers-reduced-motion:no-preference){.ana,.tarif,.ikincil{transition:filter .15s}.ana:hover,.tarif:hover,.ikincil:hover{filter:brightness(.93)}}
 </style>
+<script>
+// Yer daha önce seçildiyse ilk kurulum ekranı, asıl betik çalışana kadar bir an bile görünmesin
+try { var y = JSON.parse(localStorage.getItem('yc-yer')); if (y && isFinite(y.lat) && isFinite(y.lon)) document.documentElement.className = 'aciliyor'; } catch (e) {}
+</script>
 </head>
 <body>
 <header class="gok" id="gok">
@@ -1885,6 +1891,7 @@ $('dahaFazla').addEventListener('click', () => {
 
 setInterval(vakitGuncelle, 1000);
 turkiyeCamileri().catch(() => {}); // önden indir, ilk aramada hazır olsun
+document.documentElement.classList.remove('aciliyor');
 const kayitli = depo.al('yc-yer');
 if (kayitli && Number.isFinite(kayitli.lat) && Number.isFinite(kayitli.lon)) {
   yerSec(kayitli);
